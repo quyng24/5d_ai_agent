@@ -1,5 +1,5 @@
 # Day 1 - Vibe Coding dành cho Frontend Developer
-
+> 📄 **Original document:** [Google Drive Link](https://drive.google.com/file/d/1wNEl8FMpTso8aXlb_joxgzparxi-0ciM/view)
 ## 🎯 Mục tiêu của Day 1
 - Day 1 không dạy công cụ.  
 - Day 1 muốn thay đổi cách suy nghĩ về lập trình trong thời đại AI.  

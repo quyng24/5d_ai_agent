@@ -1,0 +1,8 @@
+{
+    "name": "Snowflakes and Balloons",
+    "description": "A formal frontend application to trigger 5-second snowflakes or floating balloons visual effects.",
+    "requestFramePermissions": [],
+    "majorCapabilities": [
+        "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+    ]
+}
