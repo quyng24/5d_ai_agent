@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Insights</title>
+    
+    <!-- Meta tags for SEO & Info -->
+    <meta name="description" content="A modern dashboard to track, filter, and tweet the latest Google Cloud BigQuery release notes.">
+    <meta name="author" content="BigQuery Release Insights App">
+    
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top Navigation / Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <div class="logo-wrapper">
+                    <span class="material-symbols-outlined logo-icon">database</span>
+                    <span class="logo-glow"></span>
+                </div>
+                <div class="title-wrapper">
+                    <h1>BigQuery Release Insights</h1>
+                    <p class="subtitle">Track, filter, and share the latest updates from Google BigQuery</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="status-indicator">
+                    <span class="status-dot green"></span>
+                    <span class="status-text" id="statusText">Feed connected</span>
+                </div>
+                <button id="refreshBtn" class="btn btn-primary" title="Refresh Release Notes">
+                    <span class="material-symbols-outlined btn-icon spinner-target" id="refreshIcon">refresh</span>
+                    <span class="btn-text">Refresh</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Layout -->
+        <main class="dashboard-layout">
+            <!-- Sidebar: Stats, Filters & Search -->
+            <aside class="sidebar">
+                <!-- Search Box -->
+                <div class="control-card search-card">
+                    <h3>Search Updates</h3>
+                    <div class="search-input-wrapper">
+                        <span class="material-symbols-outlined search-icon">search</span>
+                        <input type="text" id="searchInput" placeholder="Search keywords (e.g. Gemini, SQL)..." aria-label="Search updates">
+                        <button id="clearSearch" class="clear-btn" style="display: none;" title="Clear search">
+                            <span class="material-symbols-outlined">close</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filter Box -->
+                <div class="control-card filter-card">
+                    <h3>Filter by Type</h3>
+                    <div class="filter-options" id="filterOptions">
+                        <button class="filter-btn active" data-type="all">
+                            <span class="filter-dot all"></span>
+                            <span class="filter-label">All Updates</span>
+                            <span class="filter-count" id="count-all">0</span>
+                        </button>
+                        <button class="filter-btn" data-type="feature">
+                            <span class="filter-dot feature"></span>
+                            <span class="filter-label">Features</span>
+                            <span class="filter-count" id="count-feature">0</span>
+                        </button>
+                        <button class="filter-btn" data-type="change">
+                            <span class="filter-dot change"></span>
+                            <span class="filter-label">Changes</span>
+                            <span class="filter-count" id="count-change">0</span>
+                        </button>
+                        <button class="filter-btn" data-type="issue">
+                            <span class="filter-dot issue"></span>
+                            <span class="filter-label">Issues</span>
+                            <span class="filter-count" id="count-issue">0</span>
+                        </button>
+                        <button class="filter-btn" data-type="deprecation">
+                            <span class="filter-dot deprecation"></span>
+                            <span class="filter-label">Deprecations</span>
+                            <span class="filter-count" id="count-deprecation">0</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="control-card stats-card">
+                    <h3>Dashboard Stats</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-val" id="statDaysCount">0</div>
+                            <div class="stat-lbl">Active Days</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-val" id="statTotalItems">0</div>
+                            <div class="stat-lbl">Total Updates</div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Feed Section -->
+            <section class="feed-section">
+                <!-- Alert/Status Bar -->
+                <div id="infoAlert" class="info-alert" style="display: none;">
+                    <span class="material-symbols-outlined alert-icon">info</span>
+                    <span id="alertMessage">Showing latest release notes.</span>
+                </div>
+
+                <!-- Feed Container -->
+                <div class="feed-container" id="feedContainer">
+                    <!-- Skeleton Loader (displayed during fetching) -->
+                    <div class="skeleton-loader" id="skeletonLoader">
+                        <div class="skeleton-group">
+                            <div class="skeleton-date-header"></div>
+                            <div class="skeleton-card"></div>
+                            <div class="skeleton-card"></div>
+                        </div>
+                        <div class="skeleton-group">
+                            <div class="skeleton-date-header"></div>
+                            <div class="skeleton-card"></div>
+                        </div>
+                    </div>
+
+                    <!-- Feed Content will be injected here dynamically -->
+                    <div id="feedContent"></div>
+
+                    <!-- Empty State -->
+                    <div class="empty-state" id="emptyState" style="display: none;">
+                        <span class="material-symbols-outlined empty-icon">feed_off</span>
+                        <h3>No release notes found</h3>
+                        <p>Try refining your search terms or filters, or hit the refresh button above.</p>
+                        <button class="btn btn-secondary" id="resetFiltersBtn">Reset Filters</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>BigQuery Release Notes feeds parsed directly from <a href="https://docs.cloud.google.com/feeds/bigquery-release-notes.xml" target="_blank" rel="noopener noreferrer">Google Cloud Platform Feeds</a>.</p>
+        </footer>
+    </div>
+
+    <!-- Twitter Composer Modal -->
+    <div class="modal-overlay" id="tweetModal" style="display: none;">
+        <div class="modal-content animate-slide-up">
+            <header class="modal-header">
+                <h2>Compose Tweet</h2>
+                <button class="close-modal-btn" id="closeModalBtn" aria-label="Close modal">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </header>
+            
+            <div class="modal-body">
+                <!-- Source Update Preview -->
+                <div class="modal-source-preview">
+                    <div class="preview-header">
+                        <span id="modalSourceBadge" class="type-badge">Feature</span>
+                        <span id="modalSourceDate" class="preview-date">June 15, 2026</span>
+                    </div>
+                    <p id="modalSourceText" class="preview-text">Use Gemini Cloud Assist to analyze your SQL queries...</p>
+                </div>
+
+                <!-- Tweet Draft Editor -->
+                <div class="tweet-composer-card">
+                    <div class="composer-header">
+                        <span class="avatar-placeholder">BQ</span>
+                        <div class="avatar-info">
+                            <strong>Release Notes Broadcaster</strong>
+                            <span>@BQInsights</span>
+                        </div>
+                    </div>
+                    <div class="composer-body">
+                        <textarea id="tweetTextarea" placeholder="What's happening?" maxlength="1000"></textarea>
+                    </div>
+                    <div class="composer-footer">
+                        <!-- Character Count Ring/Bar -->
+                        <div class="char-counter-container">
+                            <div class="progress-ring-wrapper">
+                                <svg class="progress-ring" width="36" height="36">
+                                    <circle class="progress-ring-circle-bg" stroke="#2a2f3f" stroke-width="3" fill="transparent" r="14" cx="18" cy="18"/>
+                                    <circle class="progress-ring-circle" id="charProgressCircle" stroke="#1da1f2" stroke-width="3" fill="transparent" r="14" cx="18" cy="18"/>
+                                </svg>
+                                <span class="char-count" id="charCountLabel">280</span>
+                            </div>
+                        </div>
+                        <button class="btn btn-tweet" id="sendTweetBtn">
+                            <svg class="twitter-x-logo" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                            </svg>
+                            Post to X
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Draft Helpers/Quick-templates -->
+                <div class="draft-presets">
+                    <h4>Draft Templates</h4>
+                    <div class="preset-buttons">
+                        <button class="preset-btn" data-template="casual">🚀 Informative</button>
+                        <button class="preset-btn" data-template="short">⚡ Short & Sweet</button>
+                        <button class="preset-btn" data-template="formal">📢 Official Release</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
