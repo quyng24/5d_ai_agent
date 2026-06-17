@@ -1,5 +1,7 @@
 # AGENT TOOLS & INTEROPERABILITY (DAY 2)
 
+> 📄 **Original document:** [Google Drive Link](https://drive.google.com/file/d/1_emw2Pj1aecYZe4LKFcL8-zMDeBBRgQF/view)
+
 ## 1. Mục tiêu của "Day 2": Từ Builder trở thành Orchestrator
 
 - **Day 1**: Tập trung vào _Agentic Engineering_ và mô hình _Factory Model_ – nơi lập trình viên tạo ra hệ thống sản xuất mã nguồn.
